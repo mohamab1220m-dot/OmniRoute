@@ -20,14 +20,14 @@ jobs:
           docker pull ghcr.io/cheaper-inference/omniroute:next
           docker tag ghcr.io/cheaper-inference/omniroute:next omniroute:next
 
+      - name: Check Cloudflare authentication
+        run: npx --yes wrangler@4.176.0 whoami
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Push to Cloudflare Registry
         run: npx --yes wrangler@4.176.0 containers push omniroute:next
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      - name: Show image digest
-        run: |
-          docker image inspect \
-            --format '{{join .RepoDigests "\n"}}' \
-            "registry.cloudflare.com/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/omniroute:next"
