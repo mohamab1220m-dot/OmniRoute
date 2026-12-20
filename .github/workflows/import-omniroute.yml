@@ -20,8 +20,14 @@ jobs:
           docker pull ghcr.io/cheaper-inference/omniroute:next
           docker tag ghcr.io/cheaper-inference/omniroute:next omniroute:next
 
-      - name: Check Cloudflare authentication
-        run: npx --yes wrangler@4.176.0 whoami
+      - name: Verify Cloudflare credentials
+        run: |
+          echo "Checking Cloudflare API token..."
+          RESPONSE=$(curl -sS \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID")
+          echo "$RESPONSE" | jq '{success, errors}'
+          echo "$RESPONSE" | jq -e '.success == true' > /dev/null
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
