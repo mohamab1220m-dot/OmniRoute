@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "omniroute-cloud",
+  "main": "cloudflare-worker.js",
+  "compatibility_date": "2026-12-20",
+  "containers": [
+    {
+      "class_name": "OmniRouteContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "./Dockerfile"
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "OMNIROUTE",
+        "class_name": "OmniRouteContainer"
+      }
+    ]
+  },
+  "exports": {
+    "OmniRouteContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "observability": {
+    "enabled": true
+  }
+}
