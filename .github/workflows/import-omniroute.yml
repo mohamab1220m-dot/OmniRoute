@@ -1,0 +1,33 @@
+
+name: Import OmniRoute to Cloudflare
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - release/v3.8.56
+
+permissions:
+  contents: read
+
+jobs:
+  import-image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull official OmniRoute image
+        run: |
+          docker pull ghcr.io/cheaper-inference/omniroute:next
+          docker tag ghcr.io/cheaper-inference/omniroute:next omniroute:next
+
+      - name: Push to Cloudflare Registry
+        run: npx --yes wrangler@4.176.0 containers push omniroute:next
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Show image digest
+        run: |
+          docker image inspect \
+            --format '{{join .RepoDigests "\n"}}' \
+            "registry.cloudflare.com/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/omniroute:next"
