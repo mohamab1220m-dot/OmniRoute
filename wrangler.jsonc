@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "omniroute-cloud",
+  "name": "omniroute",
   "main": "cloudflare-worker.js",
   "compatibility_date": "2026-12-20",
   "containers": [
